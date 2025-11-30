@@ -89,34 +89,34 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground overflow-hidden perspective-container">
+    <div className="min-h-screen bg-background text-foreground overflow-hidden">
       <div className="absolute inset-0 bg-gradient-to-br from-background via-background to-card opacity-80" />
       
-      <div className="relative z-10 min-h-screen p-8 flex items-center justify-center">
+      <div className="relative z-10 min-h-screen p-4 md:p-8 flex items-center justify-center perspective-container">
         <div className="w-full max-w-7xl transform-3d">
           
           <motion.div
             initial={{ opacity: 0, y: -50 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
-            className="text-center mb-12"
+            className="text-center mb-8 md:mb-12"
+            style={{ transform: 'rotateX(5deg) translateZ(80px)' }}
           >
-            <h1 className="text-5xl font-bold tracking-tight text-primary drop-shadow-[0_0_20px_rgba(0,200,255,0.6)]">
+            <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-primary drop-shadow-[0_0_20px_rgba(0,200,255,0.6)]">
               HOLOGRAPHIC INTERFACE
             </h1>
-            <p className="text-sm text-muted-foreground uppercase tracking-widest mt-2">
+            <p className="text-xs md:text-sm text-muted-foreground uppercase tracking-widest mt-2">
               Augmented Reality System v2.0
             </p>
           </motion.div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8">
             
             <motion.div
               initial={{ opacity: 0, x: -100 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.6, delay: 0.2 }}
-              className="lg:col-span-2 space-y-6"
-              style={{ transform: 'rotateY(-8deg) rotateX(3deg)' }}
+              className="lg:col-span-2 space-y-6 panel-left"
             >
               <Card className="holographic-panel p-6 border-2 border-primary/30">
                 <div className="flex items-center justify-between mb-6">
@@ -209,8 +209,7 @@ function App() {
               initial={{ opacity: 0, x: 100 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.6, delay: 0.4 }}
-              className="space-y-6"
-              style={{ transform: 'rotateY(8deg) rotateX(3deg)' }}
+              className="space-y-6 panel-right"
             >
               <Card className="holographic-panel p-6 border-2 border-accent/30">
                 <div className="text-center mb-6">
