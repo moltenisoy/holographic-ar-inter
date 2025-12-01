@@ -123,11 +123,17 @@ class HolographicInterface:
         self.item_cards: dict = {}
         self.option_buttons: dict = {}
         
+        # Animation control
+        self._animation_running = True
+        
         # Setup UI
         self._setup_fonts()
         self._setup_styles()
         self._create_main_layout()
         self._start_animations()
+        
+        # Bind window close to stop animations
+        self.root.protocol("WM_DELETE_WINDOW", self._on_close)
     
     def _setup_fonts(self):
         """Setup custom fonts."""
@@ -403,7 +409,7 @@ class HolographicInterface:
         self._bind_hover_events(card, item.id)
     
     def _bind_hover_events(self, widget, item_id):
-        """Bind hover events to a widget and its children."""
+        """Bind hover events to a widget and its children recursively."""
         def on_enter(e):
             if item_id != self.selected_item_id:
                 widget.configure(highlightbackground=HolographicColors.PRIMARY)
@@ -412,16 +418,14 @@ class HolographicInterface:
             if item_id != self.selected_item_id:
                 widget.configure(highlightbackground=HolographicColors.BORDER)
         
-        widget.bind('<Enter>', on_enter)
-        widget.bind('<Leave>', on_leave)
+        def bind_recursive(w):
+            """Recursively bind events to widget and all descendants."""
+            w.bind('<Enter>', on_enter)
+            w.bind('<Leave>', on_leave)
+            for child in w.winfo_children():
+                bind_recursive(child)
         
-        for child in widget.winfo_children():
-            child.bind('<Enter>', on_enter)
-            child.bind('<Leave>', on_leave)
-            if hasattr(child, 'winfo_children'):
-                for grandchild in child.winfo_children():
-                    grandchild.bind('<Enter>', on_enter)
-                    grandchild.bind('<Leave>', on_leave)
+        bind_recursive(widget)
     
     def _select_item(self, item: Item):
         """Handle item selection."""
@@ -882,12 +886,20 @@ class HolographicInterface:
                 return item
         return ITEMS[0]
     
+    def _on_close(self):
+        """Handle window close - stop animations and destroy window."""
+        self._animation_running = False
+        self.root.destroy()
+    
     def _start_animations(self):
         """Start glow pulse animations."""
         self._animate_glow()
     
     def _animate_glow(self):
         """Animate the glow effect on the title."""
+        if not self._animation_running:
+            return
+        
         self.glow_phase += 0.1
         
         # Calculate glow intensity (0.3 to 0.5)
@@ -903,10 +915,12 @@ class HolographicInterface:
         try:
             self.title_label.configure(fg=color)
         except tk.TclError:
+            self._animation_running = False
             return  # Widget destroyed
         
         # Schedule next frame
-        self.root.after(50, self._animate_glow)
+        if self._animation_running:
+            self.root.after(50, self._animate_glow)
 
 
 def main():
